@@ -69,7 +69,7 @@ vmconnect.exe localhost $vm
 5. First-boot setup (OOBE) wants an internet connection and a Microsoft account on Home. For a local
    account named `tester`, press Shift+F10 and run `start ms-cxh:localonly`. If that does not open
    the local account page, run `OOBE\BYPASSNRO` and let it restart. These tricks change between
-   Windows builds, so note which one worked.  Pro may offer a local or domain sign-in option directly.
+   Windows builds, so note which one worked. Pro may offer a local or domain sign-in option directly.
 6. Decline optional telemetry and offers. Use a throwaway password, recorded only in the host's
    password manager, never a real account password.
 
