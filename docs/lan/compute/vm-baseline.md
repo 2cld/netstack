@@ -103,7 +103,7 @@ sudo systemctl is-active ssh             # active
 
 | Guest | Hyper-V | Proxmox |
 |-------|---------|---------|
-| Windows 11 Home / Pro | to write | to write (generalize [nswin11vm](./proxmox/nswin11vm.md)) |
+| Windows 11 Home / Pro | [hv-win11-template](./hyper-v/hv-win11-template.md) *(unverified)* | to write (generalize [nswin11vm](./proxmox/nswin11vm.md)) |
 | Ubuntu 24.04 | to write (generalize [docker-hyperv](./docker/docker-hyperv.md)) | to write |
 
 ## Related
