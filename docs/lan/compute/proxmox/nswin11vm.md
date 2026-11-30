@@ -1,5 +1,7 @@
 [edit](https://github.com/2cld/netstack/blob/master/docs/lan/compute/proxmox/nswin11vm.md)
 
+> Personal 2023 build log (cg2, VM 901). For a generic, revertable Windows 11 test VM use [pve-win11-template](./pve-win11-template.md).
+
 ## proxmox windows11 vm nswin11
 - References
   - [proxmox-windows11-vm](https://gulowsen.com/post/proxmox/proxmox-windows11-vm/)

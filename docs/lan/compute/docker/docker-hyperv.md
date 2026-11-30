@@ -1,3 +1,5 @@
+> Build log for nsdockerhv. For a generic, revertable Ubuntu 24.04 test VM use [hv-ubuntu-template](../hyper-v/hv-ubuntu-template.md).
+
 [edit]()
 
 - ssh nsadmin@192.168.6.106 or ssh nsadmin@10.147.17.176
