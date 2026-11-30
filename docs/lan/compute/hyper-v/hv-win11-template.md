@@ -81,7 +81,8 @@ vmconnect.exe localhost $vm
 3. If the guest needs Docker or WSL2, check nested virtualization: Task Manager > Performance > CPU
    shows "Virtualization: Enabled".
 4. Do not install apps yet. The software comes from the [winget lists](../workstation/winget/) after
-   the snapshot.
+   the snapshot. For container guests, set up WSL 2 and the container role after
+   the snapshot: [Container roles on Windows 11](../vm-baseline.md#container-roles-on-windows-11-wsl-2).
 
 ## 4. Take the `clean-install` checkpoint
 

@@ -88,6 +88,8 @@ Open the console in the web UI (VM > Console).
 
 Do not install apps yet. The software comes from the [winget lists](../workstation/winget/) after
 the snapshot.
+For container guests, WSL 2 and the container role are set up after the snapshot. See
+[Container roles on Windows 11](../vm-baseline.md#container-roles-on-windows-11-wsl-2).
 
 ## 4. Take the `clean-install` snapshot
 

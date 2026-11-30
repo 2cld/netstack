@@ -83,13 +83,8 @@ Get-NetIPAddress -AddressFamily IPv4     # a LAN address, not 169.254.x.x
 winget --version                         # winget is present
 ```
 
-Only for guests that must run containers (the `dev-docker` role in [winget lists](./workstation/winget/)):
-
-```powershell
-wsl --status                             # Default Version: 2
-docker run --rm hello-world              # prints "Hello from Docker!"
-docker compose version
-```
+Container guests also run the checks for their role in
+[Container roles on Windows 11](#container-roles-on-windows-11-wsl-2).
 
 Ubuntu 24.04:
 
@@ -98,6 +93,105 @@ lsb_release -d                           # Ubuntu 24.04.x LTS
 ip -4 addr show                          # a LAN address
 sudo systemctl is-active ssh             # active
 ```
+
+## Container roles on Windows 11 (WSL 2)
+
+Windows 11 Home has no Hyper-V role, so containers run on WSL 2. Pick one role. Do the steps after the
+`clean-install` snapshot, then optionally take a second snapshot named after the role (for example
+`dev-wsl-docker-ready`) so later runs skip the install. Both need nested virtualization on the VM.
+All steps are *(unverified)* until followed once.
+
+| | `dev-docker` | `dev-wsl-docker` |
+|---|---|---|
+| Container engine | Docker Desktop (WSL 2 backend) | Docker Engine inside a WSL 2 Ubuntu 24.04 distro |
+| `docker` on Windows PowerShell | yes | no, use `wsl docker ...` |
+| Ports published on the Windows LAN address | yes | needs mirrored networking or port forwarding (below) |
+| Starts at sign-in | Docker Desktop setting | needs a startup task for the distro |
+| Winget list | [dev-docker.json](./workstation/winget/dev-docker.json) | [dev-wsl-docker.json](./workstation/winget/dev-wsl-docker.json) |
+| Licence note | Docker Desktop terms apply (free for small business) | Docker Engine, no Desktop |
+
+### Both roles: WSL 2
+
+Administrator PowerShell, then restart when asked:
+
+```powershell
+wsl --install --no-distribution     # dev-docker: Docker Desktop brings its own distro
+wsl --update
+wsl --status                        # Default Version: 2
+```
+
+For `dev-wsl-docker` install the distro instead: `wsl --install -d Ubuntu-24.04`, restart, and create
+the Linux user when the first-run window asks.
+
+### `dev-docker`
+
+```powershell
+winget import -i .\dev-docker.json --accept-package-agreements --accept-source-agreements
+```
+
+Start Docker Desktop once and accept the prompts. In its settings turn on "Start Docker Desktop when
+you sign in". Check:
+
+```powershell
+docker run --rm hello-world         # prints "Hello from Docker!"
+docker compose version
+```
+
+### `dev-wsl-docker`
+
+```powershell
+winget import -i .\dev-wsl-docker.json --accept-package-agreements --accept-source-agreements
+```
+
+In the Ubuntu distro (`wsl -d Ubuntu-24.04`), turn on systemd, then restart the distro:
+
+```bash
+printf '[boot]\nsystemd=true\n' | sudo tee /etc/wsl.conf
+exit
+```
+
+```powershell
+wsl --shutdown
+```
+
+Install Docker Engine from Docker's apt repository using the steps in
+[wsl-docker-install](./wsl/wsl-docker-install.md), then:
+
+```bash
+sudo usermod -aG docker "$USER"
+sudo systemctl enable --now docker
+```
+
+Check from a new Windows PowerShell:
+
+```powershell
+wsl -d Ubuntu-24.04 -- docker run --rm hello-world
+wsl -d Ubuntu-24.04 -- docker compose version
+```
+
+**LAN access to published ports.** By default a port published inside WSL 2 reaches only Windows
+`localhost`. To reach it from other devices on the LAN, use mirrored networking (Windows 11 22H2 or
+later). Create `%UserProfile%\.wslconfig`:
+
+```ini
+[wsl2]
+networkingMode=mirrored
+```
+
+Then in an administrator PowerShell allow inbound traffic to the WSL VM, add a Windows Firewall rule for
+the port, and restart WSL:
+
+```powershell
+Set-NetFirewallHyperVVMSetting -Name '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -DefaultInboundAction Allow
+wsl --shutdown
+```
+
+The older alternative is `netsh interface portproxy` rules, which break when the WSL address changes.
+Test from another device before relying on either.
+
+**Start at sign-in.** A WSL distro does not run until something starts it. Register a task that runs
+`wsl -d Ubuntu-24.04 -- sleep infinity` at sign-in, or test whether containers with
+`restart: unless-stopped` come back on their own after a reboot. Record the result here.
 
 ## Per-hypervisor templates
 
