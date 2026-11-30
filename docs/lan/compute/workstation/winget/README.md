@@ -8,7 +8,8 @@ One list per role, installed with `winget import`. Used on the generic VMs in
 | List | Contents | Use |
 |------|----------|-----|
 | [base.json](./base.json) | Git, 7-Zip, Chrome | Any clean Windows VM |
-| [dev-docker.json](./dev-docker.json) | `base` plus Docker Desktop, Node.js LTS, VS Code | Guests that build or run containers |
+| [dev-docker.json](./dev-docker.json) | `base` plus Docker Desktop, Node.js LTS, VS Code | Guests that run containers with Docker Desktop |
+| [dev-wsl-docker.json](./dev-wsl-docker.json) | `base` plus Node.js LTS, VS Code. No Docker Desktop: the engine runs inside a WSL2 Ubuntu distro | Guests that run containers with Docker Engine in WSL2 |
 
 All package IDs were checked against the
 [winget-pkgs](https://github.com/microsoft/winget-pkgs) repository on 2026-11-29. **The lists have not
@@ -23,8 +24,8 @@ In an administrator PowerShell on the guest, after the `clean-install` snapshot:
 winget import -i .\dev-docker.json --accept-package-agreements --accept-source-agreements
 ```
 
-Docker Desktop needs WSL 2 and a restart, and nested virtualization if the guest is a VM. Follow the
-steps in the consuming guide (for example the tte Windows setup guide) after the import.
+Neither list installs WSL or Docker Engine. Do the WSL 2 steps for the role first, as described in
+[vm-baseline](../../vm-baseline.md#container-roles-on-windows-11-wsl-2), then import.
 
 ## Rules
 
