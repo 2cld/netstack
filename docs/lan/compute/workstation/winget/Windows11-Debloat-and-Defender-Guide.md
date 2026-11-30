@@ -211,3 +211,76 @@ On newer Windows 11 builds (24H2/25H2+), `MsMpEng.exe` may continue idling after
 3. Reboot normally. Windows Firewall (`mpssvc`) remains active while `MsMpEng.exe` stays disabled.
 
 > **Caveat:** Major Windows feature updates may occasionally reset Tamper Protection back to **On** and re-enable `WinDefend`, requiring you to repeat Steps 1–3.
+
+## Cleanup
+When you strip out provisioned apps and disable features, Windows still holds onto superseded WinSxS component files, installer caches, and reserved disk allocations. Running a single PowerShell cleanup pass clears these out cleanly.
+
+### Post-Debloat Disk Cleanup Script (Cleanup-Win11.ps1)
+
+```powershell
+
+#Requires -RunAsAdministrator
+
+Write-Host "Starting Post-Debloat Disk Cleanup..." -ForegroundColor Cyan
+
+# 1. Deep WinSxS Component Store Cleanup (Removes superseded Windows Update & feature files)
+Write-Host "Cleaning WinSxS Component Store (this may take a few minutes)..." -ForegroundColor Yellow
+Dism.exe /Online /Cleanup-Image /StartComponentCleanup /ResetBase
+
+# 2. Clear Windows Update Download Cache
+Write-Host "Clearing Windows Update SoftwareDistribution cache..." -ForegroundColor Yellow
+Stop-Service -Name wuauserv, bits -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "$env:SystemRoot\SoftwareDistribution\Download\*" -Recurse -Force -ErrorAction SilentlyContinue
+Start-Service -Name wuauserv, bits -ErrorAction SilentlyContinue
+
+# 3. Clear System & User Temp Folders + Delivery Optimization Cache
+Write-Host "Purging Temp and Delivery Optimization caches..." -ForegroundColor Yellow
+Remove-Item -Path "$env:TEMP\*" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "$env:SystemRoot\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
+Delete-DeliveryOptimizationCache -Force -ErrorAction SilentlyContinue
+
+# 4. Disable Reserved Storage (~7 GB saved)
+Write-Host "Disabling Windows Reserved Storage..." -ForegroundColor Yellow
+Dism.exe /Online /Set-ReservedStorageState /State:Disabled
+
+# 5. Disable Hibernation & Delete hiberfil.sys (Saves 40%–75% of total RAM size)
+Write-Host "Disabling Hibernation (removes hiberfil.sys)..." -ForegroundColor Yellow
+powercfg.exe /hibernate off
+
+# 6. Empty Recycle Bin across all drives
+Clear-RecycleBin -Force -ErrorAction SilentlyContinue
+
+Write-Host "Disk cleanup complete!" -ForegroundColor Green
+```
+
+What Each Step Reclaims & Key Caveats
+
+| Cleanup Target	| Space Saved	| Caveat / Impact |
+|---|---|---|
+| DISM /ResetBase	| 2 GB – 8+ GB	| Removes older versions of updated system components. You will not be able to uninstall past Windows cumulative updates after running this. |
+| hiberfil.sys (powercfg /hibernate off)	| 4 GB – 32+ GB	| Completely removes the hibernation file (scales with installed RAM). Also disables Windows Fast Startup, which is generally desirable on modern SSDs. |
+| Reserved Storage (Set-ReservedStorageState)	| ~7 GB	| Frees the hidden space Windows locks away for future feature updates. |
+| Update & Temp Caches	| 1 GB – 10 GB	| Safe to purge anytime; Windows recreates folders as needed. |
+
+### Compact OS
+
+Optional: CompactOS Compression (For Small SSDs / VMs)
+
+If you are building a minimal VM image or running on a smaller drive and want to shrink the OS footprint by an additional 2 GB to 4 GB with negligible CPU impact on modern processors, run:
+
+```powershell
+compact.exe /CompactOS:always
+```
+
+```powershell
+Optimize-Volume
+```
+
+```powershell
+sdelete
+```
+
+If you'd like to include this in your documentation or push the footprint even smaller, let me know:
+• Whether you want this cleanup phase appended to your Windows11-Debloat-and-Defender-Guide.md runbook
+• If this image is headed for a VM template / disk export (where zeroing free space with sdelete or Optimize-Volume helps shrink .vhdx or .qcow2 file sizes)
+I can generate an updated Markdown runbook or provide the VM disk-shrinking commands.
