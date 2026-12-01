@@ -70,8 +70,9 @@ Open the console in the web UI (VM > Console).
    key.
 6. First-boot setup (OOBE) wants internet and a Microsoft account on Home. For a local account named
    `tester`, press Shift+F10 and run `start ms-cxh:localonly`. If that does not work, run
-   `OOBE\BYPASSNRO` and let it restart. These tricks change between Windows builds, so note which one
-   worked. Use a throwaway password.
+   `OOBE\BYPASSNRO` and let it restart. `start ms-cxh:localonly` worked on Windows 11 Home on 2026-11-30
+   (Hyper-V, CyberTruck). `OOBE\BYPASSNRO` was not tried. These tricks change between Windows builds,
+   so note which one works for yours. Use a throwaway password.
 
 ## 3. Drivers, guest agent and update
 
