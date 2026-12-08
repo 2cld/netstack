@@ -1,0 +1,2 @@
+# catpi workstation with omarchy
+
