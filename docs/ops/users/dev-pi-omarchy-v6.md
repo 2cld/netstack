@@ -29,7 +29,7 @@ The `omarchy-4-pi` project provides an Arch Linux ARM + Hyprland image pre-tuned
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-& "$env:USERPROFILE\Downloads\build-omarchy-pi.ps1"
+& "$env:USERPROFILE\Documents\ns-scripts\build-omarchy-pi.ps1"
 ```
 
 > **Manual Download Alternative:** If you prefer downloading via browser, visit the [Omarchy 4 Pi Releases](https://github.com/pkyanam/omarchy-4-pi/releases) page, download all `omarchy-4-pi-*.img.xz.part*` files and the `.sha256` file into `Downloads`, and join them in `cmd.exe` using `copy /b omarchy-4-pi-*.img.xz.part* omarchy-4-pi.img.xz`.
